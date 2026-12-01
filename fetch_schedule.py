@@ -4,12 +4,12 @@
 import json, os, re, sys, datetime as dt
 import cv2, numpy as np, pytesseract, requests
 
-SITE = "https://sch78kras.ru"
+SITE = "https://stime78.ru"
 CLASS_RE = re.compile(os.environ.get("CLASS_RE", r"^9\s*[Бб6]$"))
 LANG = os.environ.get("OCR_LANG", "rus+eng")
 OUT = os.environ.get("OUT", "schedule.json")
 DEBUG = os.environ.get("DEBUG") == "1"
-TITLE_RE = re.compile(r"Изменение\s+на\s+(\d{2})\.(\d{2})\.(\d{2,4})", re.I)
+TITLE_RE = re.compile(r"(?:Расписание|Изменение)\s+(?:на\s+)?(\d{2})\.(\d{2})\.(\d{2,4})", re.I)
 ROOM_RE = re.compile(r"\d-\d{2}")
 
 # Проверено по странице «Расписание звонков» (0 урок — только понедельник)
@@ -151,4 +151,4 @@ def main():
 
 if __name__ == "__main__":
     main()
-
+         
