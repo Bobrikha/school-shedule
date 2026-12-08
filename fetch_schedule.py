@@ -136,6 +136,7 @@ def index(found):
     """Подсказки для KWGT: byn — урок по номеру, nx[k] — ближайший урок с номером >= k (99 — нет)."""
     byn = {str(l["n"]): dict(l, sm=int(l["start"][:2]) * 60 + int(l["start"][3:]),
                              em=int(l["end"][:2]) * 60 + int(l["end"][3:])) for l in found}
+    byn["99"] = {"n": 99, "subject": "", "room": "", "start": "", "end": "", "sm": 0, "em": 0}  # пустой урок: KWGT считает обе ветки if
     nums = sorted(l["n"] for l in found)
     nx = [next((n for n in nums if n >= k), 99) for k in range(14)]
     return {"byn": byn, "nx": nx, "last": nums[-1] if nums else 0}
@@ -162,7 +163,7 @@ def main():
         d, mo, y = m.groups()
         y = "20" + y if len(y) == 2 else y
         key = f"{y}-{mo}-{d}"
-        if key in days and p["link"] in seen and "byn" in days[key]:
+        if key in days and p["link"] in seen and "99" in days[key].get("byn", {}):
             continue
         found = None
         for src in re.findall(r'<img[^>]+src="([^"]+)"', p["content"]["rendered"]):
