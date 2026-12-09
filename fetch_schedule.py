@@ -144,7 +144,9 @@ def index(found):
 
 def get_posts():
     r = requests.get(f"{SITE}/wp-json/wp/v2/posts",
-                     params={"per_page": 10, "_fields": "link,title,content"}, timeout=30)
+                     params={"per_page": 20, "orderby": "date", "order": "desc",
+                             "_fields": "link,title,content,date", "_": int(dt.datetime.now().timestamp())},
+                     headers={"Cache-Control": "no-cache", "User-Agent": "Mozilla/5.0"}, timeout=30)
     r.raise_for_status()
     return r.json()
 
@@ -155,15 +157,19 @@ def main():
         old = json.load(open(OUT, encoding="utf-8"))
     days = old.get("days", {})
     seen = set(old.get("seen", []))
-    for p in get_posts():
+    posts = get_posts()
+    log("записей получено:", len(posts))
+    for p in posts:
         title = re.sub(r"<[^>]+>", "", p["title"]["rendered"])
         m = TITLE_RE.search(title)
+        log("запись:", p.get("date"), repr(title), "->", "дата найдена" if m else "НЕ расписание")
         if not m:
             continue
         d, mo, y = m.groups()
         y = "20" + y if len(y) == 2 else y
         key = f"{y}-{mo}-{d}"
         if key in days and p["link"] in seen and "99" in days[key].get("byn", {}):
+            log("  пропуск (уже обработана):", key)
             continue
         found = None
         for src in re.findall(r'<img[^>]+src="([^"]+)"', p["content"]["rendered"]):
@@ -188,3 +194,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+         
